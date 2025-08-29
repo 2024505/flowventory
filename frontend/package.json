@@ -1,0 +1,16 @@
+{
+  "name": "daily-quote-generator-frontend",
+  "version": "1.0.0",
+  "description": "Frontend for daily quote generator",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "npm run build && serve dist",
+    "start": "serve dist"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0",
+    "serve": "^14.0.0"
+  }
+}
