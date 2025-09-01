@@ -1,11 +1,11 @@
-name: Deploy to Production
+name: Deploy to Development
 
 on:
   push:
-    branches: [main]
+    branches: [develop]
 
 env:
-  AWS_REGION: us-east-1
+  AWS_REGION: ap-southeast-2
   STACK_NAME: daily-quote-generator
 
 jobs:
@@ -44,7 +44,7 @@ jobs:
       run: cd backend && npm run build
 
     - name: Deploy infrastructure
-      run: sam deploy --no-confirm-changeset --no-fail-on-empty-changeset --parameter-overrides Environment=prod
+      run: sam deploy --no-confirm-changeset --no-fail-on-empty-changeset --parameter-overrides Environment=dev
 
     - name: Get stack outputs
       id: stack-outputs

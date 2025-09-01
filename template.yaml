@@ -5,7 +5,7 @@ Description: Daily Quote Generator - Full Stack Application
 Parameters:
   Environment:
     Type: String
-    Default: prod
+    Default: dev
     AllowedValues: [dev, prod]
     Description: Environment name
 
