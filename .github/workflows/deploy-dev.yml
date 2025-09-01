@@ -44,7 +44,7 @@ jobs:
       run: cd backend && npm run build
 
     - name: Deploy infrastructure
-      run: sam deploy --no-confirm-changeset --no-fail-on-empty-changeset --parameter-overrides Environment=dev
+      run: sam deploy --no-confirm-changeset --no-fail-on-empty-changeset --resolve-s3 --parameter-overrides Environment=dev
 
     - name: Get stack outputs
       id: stack-outputs
