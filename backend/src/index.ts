@@ -1,40 +1,65 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import quotes from './quotes.json';
+import { InventoryController } from './controllers/InventoryController';
 
-const getRandomQuote = (): string => {
-  const randomIndex = Math.floor(Math.random() * quotes.length);
-  return quotes[randomIndex];
+const inventoryController = new InventoryController();
+
+const headers = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
 };
 
-const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+export const handler = async (
+  event: APIGatewayProxyEvent
+): Promise<APIGatewayProxyResult> => {
+  const { httpMethod, path, pathParameters, body } = event;
+
   try {
-    const randomQuote = getRandomQuote();
-    
+    // CORS preflight
+    if (httpMethod === 'OPTIONS') {
+      return { statusCode: 200, headers, body: '' };
+    }
+
+    // Health check
+    if (httpMethod === 'GET' && path === '/health') {
+      return {
+        statusCode: 200,
+        headers,
+        body: JSON.stringify({ message: 'Flowventory API is running' }),
+      };
+    }
+
+    // Inventory endpoints
+    if (path.startsWith('/inventory')) {
+      if (httpMethod === 'GET' && path === '/inventory') {
+        return inventoryController.getAll();
+      }
+      if (httpMethod === 'GET' && pathParameters?.id) {
+        return inventoryController.getById(pathParameters.id);
+      }
+      if (httpMethod === 'POST' && path === '/inventory' && body) {
+        return inventoryController.create(body);
+      }
+      if (httpMethod === 'PUT' && pathParameters?.id && body) {
+        return inventoryController.update(pathParameters.id, body);
+      }
+      if (httpMethod === 'DELETE' && pathParameters?.id) {
+        return inventoryController.delete(pathParameters.id);
+      }
+    }
+
     return {
-      statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type'
-      },
-      body: JSON.stringify({
-        message: randomQuote,
-      }),
+      statusCode: 404,
+      headers,
+      body: JSON.stringify({ error: 'Not found' }),
     };
   } catch (error) {
+    console.error('Error:', error);
     return {
       statusCode: 500,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*'
-      },
-      body: JSON.stringify({
-        message: 'Error fetching quote',
-      }),
+      headers,
+      body: JSON.stringify({ error: 'Internal server error' }),
     };
   }
 };
-
-export { handler };
-module.exports = { handler };

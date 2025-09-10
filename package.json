@@ -1,12 +1,20 @@
 {
-  "name": "daily-quote-generator",
+  "name": "flowventory",
   "version": "1.0.0",
-  "description": "Daily quote generator with backend and frontend",
+  "description": "flowventory with backend and frontend",
   "scripts": {
     "install:all": "cd backend && npm install && cd ../frontend && npm install",
     "build:all": "cd backend && npm run build && cd ../frontend && npm run build",
     "dev:backend": "cd backend && npm run dev",
     "dev:frontend": "cd frontend && npm run dev",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "localstack:start": "docker-compose up -d",
+    "localstack:stop": "docker-compose down",
+    "localstack:logs": "docker-compose logs -f localstack",
+    "dev:local": "npm run localstack:start && sleep 10 && npm run dev",
     "deploy": "npm run build:all && sam deploy"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
   }
 }

@@ -1,51 +1,38 @@
-import React, { useState, useEffect } from 'react'
-import './App.css'
-
-interface Quote {
-  message: string
-}
+import React, { useState } from 'react';
+import Navigation from './components/Navigation';
+import InventoryScreen from './components/screens/InventoryScreen';
+import WorkflowScreen from './components/screens/WorkflowScreen';
+import InsightsScreen from './components/screens/InsightsScreen';
+import SettingsScreen from './components/screens/SettingsScreen';
 
 function App() {
-  const [quote, setQuote] = useState<string>('')
-  const [loading, setLoading] = useState<boolean>(false)
+  const [activeTab, setActiveTab] = useState('inventory');
 
-  const fetchQuote = async () => {
-    setLoading(true)
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
-      const response = await fetch(apiUrl)
-      const data: Quote = await response.json()
-      setQuote(data.message)
-    } catch (error) {
-      setQuote('Failed to fetch quote. Please try again.')
-    } finally {
-      setLoading(false)
+  const renderScreen = () => {
+    switch (activeTab) {
+      case 'inventory':
+        return <InventoryScreen />;
+      case 'workflows':
+        return <WorkflowScreen />;
+      case 'insights':
+        return <InsightsScreen />;
+      case 'settings':
+        return <SettingsScreen />;
+      default:
+        return <InventoryScreen />;
     }
-  }
-
-  useEffect(() => {
-    fetchQuote()
-  }, [])
+  };
 
   return (
-    <div className="app">
-      <div className="quote-container">
-        <h1>Daily Quote Generator</h1>
-        <div className="quote-card">
-          <p className="quote-text">
-            {loading ? 'Loading...' : quote}
-          </p>
-        </div>
-        <button 
-          className="fetch-button" 
-          onClick={fetchQuote}
-          disabled={loading}
-        >
-          Get New Quote
-        </button>
-      </div>
+    <div style={{ 
+      minHeight: '100vh', 
+      backgroundColor: '#f5f6fa',
+      fontFamily: 'system-ui, -apple-system, sans-serif'
+    }}>
+      <Navigation activeTab={activeTab} onTabChange={setActiveTab} />
+      {renderScreen()}
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
